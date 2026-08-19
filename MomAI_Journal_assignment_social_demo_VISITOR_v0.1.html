@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MomAI Journal — Prototype</title>
+<style id="portfolio-styles">
+  :root{
+    --paper:#ffffff;
+    --paper-2:#ffffff;
+    --ink:#151515;
+    --muted:#77736d;
+    --hair:#b9b3aa;
+    --soft:#ded9d1;
+    --max:1440px;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:var(--paper);
+    font-family:
+      Inter, Pretendard, "Noto Sans KR", "Apple SD Gothic Neo",
+      system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing:-0.02em;
+  }
+
+  a{color:inherit;text-decoration:none}
+
+  /* pure white background */
+  .site-header{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:50;
+    padding:22px 30px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    mix-blend-mode:multiply;
+  }
+  .brand{font-weight:700}
+  .nav{
+    display:flex;
+    gap:22px;
+    color:#56524d;
+  }
+  .nav a{
+    position:relative;
+    padding:4px 0;
+  }
+  .nav a::after{
+    content:"";
+    position:absolute;
+    left:0; bottom:0;
+    width:100%; height:1px;
+    background:var(--ink);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .35s ease;
+  }
+  .nav a:hover::after{transform:scaleX(1)}
+
+  main{
+    max-width:var(--max);
+    margin:0 auto;
+    border-left:1px solid rgba(20,20,20,.08);
+    border-right:1px solid rgba(20,20,20,.08);
+    background:#ffffff;
+  }
+
+  section{
+    min-height:100svh;
+    position:relative;
+    overflow:hidden;
+    border-bottom:1px solid rgba(20,20,20,.12);
+    padding:110px clamp(28px,6vw,96px) 58px;
+    display:grid;
+    grid-template-columns:repeat(12,1fr);
+    grid-template-rows:auto minmax(300px,1fr) auto;
+    gap:18px;
+  }
+  section > :not(.line-art){
+    z-index:1;
+  }
+
+  .eyebrow{
+    grid-column:1 / span 4;
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    align-self:start;
+  }
+  .section-title{
+    margin:0;
+    font-weight:550;
+    font-size:clamp(56px,9vw,142px);
+    letter-spacing:-.075em;
+    line-height:.82;
+    white-space:nowrap;
+  }
+  .small-copy{
+    font-size:13px;
+    line-height:1.7;
+    color:#5c5852;
+    max-width:310px;
+  }
+
+  .media-zone{
+    position:relative;
+    grid-column:8 / -1;
+    grid-row:2;
+    width:100%;
+    min-height:clamp(300px,54vh,520px);
+    align-self:center;
+    border:1px solid rgba(20,20,20,.10);
+    background:linear-gradient(180deg, #fdfdfd, #ffffff);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    letter-spacing:.16em;
+    color:#aaa49c;
+    text-transform:uppercase;
+  }
+  .media-zone.soft{
+    border-color:rgba(20,20,20,.07);
+    background:rgba(0,0,0,.008);
+  }
+  .frame-label{
+    font-size:9px;
+    letter-spacing:.18em;
+    color:#aaa49c;
+  }
+  .frame-meta{
+    position:absolute;
+    right:14px;
+    bottom:12px;
+    display:grid;
+    gap:2px;
+    text-align:right;
+    font-size:8px;
+    line-height:1.35;
+    font-weight:400;
+    letter-spacing:.12em;
+    color:#9a958e;
+    pointer-events:none;
+  }
+  .media-zone.has-image .frame-label,
+  .media-zone.has-image .frame-meta{visibility:hidden}
+
+  .micro{
+    font-size:10px;
+    line-height:1.5;
+    color:#837e77;
+    letter-spacing:.03em;
+  }
+  .section-micro{
+    position:absolute;
+    bottom:28px;
+    font-size:9px;
+    line-height:1;
+    font-weight:400;
+    letter-spacing:.15em;
+    color:#918c85;
+    text-transform:uppercase;
+  }
+
+  /* abstract line language */
+  .line-art{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    overflow:visible;
+    z-index:0;
+  }
+  .line-art .brush-shape{
+    fill:var(--ink);
+    stroke:none;
+  }
+  .line-art .hairline{
+    fill:none;
+    stroke:var(--hair);
+    stroke-width:.6;
+    opacity:.35;
+    vector-effect:non-scaling-stroke;
+  }
+
+  /* HOME */
+  #home{
+    padding-top:130px;
+  }
+  #home .section-title{
+    grid-column:1 / span 7;
+    grid-row:2;
+    align-self:center;
+  }
+  #home .home-sub{
+    grid-column:1 / span 4;
+    grid-row:3;
+    align-self:start;
+    margin-bottom:0;
+  }
+  #home .index{
+    grid-column:5 / span 3;
+    grid-row:3;
+  }
+  #home .scroll-note{
+    grid-column:11 / span 2;
+    grid-row:3;
+    justify-self:end;
+    text-align:right;
+  }
+
+  /* WORK */
+  #work .section-title{
+    grid-column:1 / span 6;
+    grid-row:2;
+    align-self:start;
+    margin-top:calc(5vh - 24px);
+  }
+  #work .section-micro{left:clamp(28px,6vw,96px)}
+  .work-list{
+    grid-column:1 / span 6;
+    grid-row:3;
+    align-self:end;
+    border-top:1px solid var(--ink);
+  }
+  .work-row{
+    min-height:95px;
+    display:grid;
+    grid-template-columns:70px 1fr 90px;
+    align-items:center;
+    border-bottom:1px solid rgba(20,20,20,.24);
+    transition:padding-left .25s ease;
+    position:relative;
+  }
+  .work-row::before{
+    content:"";
+    position:absolute;
+    left:70px;
+    right:90px;
+    top:50%;
+    height:1px;
+    background:var(--ink);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .45s ease;
+    opacity:.55;
+  }
+  .work-row:hover{padding-left:8px}
+  .work-row:hover::before{transform:scaleX(1)}
+  .work-row span{background:var(--paper);position:relative;z-index:1;width:max-content;padding-right:14px}
+  .work-row b{font-size:13px;font-weight:600;background:var(--paper);position:relative;z-index:1;width:max-content;padding:0 14px}
+  .work-row em{font-style:normal;font-size:10px;color:var(--muted);justify-self:end;background:var(--paper);position:relative;z-index:1;padding-left:14px}
+
+  /* PROCESS */
+  #process .section-title{
+    grid-column:5 / span 8;
+    grid-row:2;
+    align-self:center;
+    justify-self:end;
+    margin-top:32px;
+  }
+  #process .section-micro{right:clamp(28px,6vw,96px);text-align:right}
+  .process-axis{
+    grid-column:1 / span 5;
+    grid-row:2;
+    align-self:end;
+    margin-bottom:8vh;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    border-top:1px solid var(--ink);
+    padding-top:14px;
+  }
+  .process-axis div{font-size:11px;color:#68645e}
+  .process-axis b{display:block;color:var(--ink);margin-bottom:18px;font-weight:600}
+
+  /* NOTES */
+  #notes{padding-top:140px}
+  #notes .section-title{
+    grid-column:1 / span 7;
+    grid-row:2;
+    align-self:center;
+  }
+  .notes-stack{
+    grid-column:1 / span 6;
+    grid-row:3;
+    align-self:end;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+  .note-card{
+    min-height:90px;
+    border-top:1px solid rgba(20,20,20,.58);
+    padding-top:12px;
+    display:grid;
+    grid-template-columns:90px 1fr;
+  }
+  .note-card .no{font-size:10px;color:var(--muted)}
+  .note-card .ghost{
+    height:6px;
+    background:rgba(20,20,20,.10);
+    margin:7px 0;
+    max-width:85%;
+  }
+  .note-card .ghost.short{max-width:55%}
+
+  /* DESIGN */
+  #design .section-title{
+    grid-column:1 / span 7;
+    grid-row:2;
+    align-self:start;
+    margin-top:calc(2vh + 28px);
+    justify-self:start;
+  }
+  #design .section-micro{left:clamp(28px,6vw,96px)}
+  .principles{
+    grid-column:1 / span 6;
+    grid-row:3;
+    align-self:end;
+    margin-bottom:6vh;
+  }
+  .principles .rule{
+    display:flex;
+    justify-content:space-between;
+    gap:24px;
+    padding:14px 0;
+    border-bottom:1px solid rgba(20,20,20,.20);
+    font-size:12px;
+  }
+  .principles .rule:first-child{border-top:1px solid rgba(20,20,20,.5)}
+
+  /* ABOUT */
+  #about .section-title{
+    grid-column:1 / span 7;
+    grid-row:2;
+    align-self:center;
+  }
+  #about .media-zone{margin-top:24px}
+  .about-box{
+    grid-column:1 / span 5;
+    grid-row:3;
+    align-self:end;
+    min-height:250px;
+    border:1px solid rgba(20,20,20,.26);
+    border-radius:999px 999px 40px 40px;
+    padding:34px 28px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    background:#ffffff;
+  }
+  .about-box .ghost{
+    height:7px;background:rgba(20,20,20,.11);margin:8px 0;
+  }
+  .about-box .ghost:nth-child(2){width:74%}
+  .about-box .ghost:nth-child(3){width:53%}
+
+  /* END */
+  #end{
+    min-height:82svh;
+    grid-template-rows:1fr auto;
+    background:var(--paper-2);
+  }
+  #end .final{
+    grid-column:1 / -1;
+    grid-row:1;
+    align-self:center;
+    text-align:center;
+  }
+  #end .final h2{
+    margin:0;
+    font-size:clamp(58px,10vw,150px);
+    font-weight:500;
+    letter-spacing:-.075em;
+    line-height:.85;
+  }
+  #end .final p{
+    margin:22px auto 0;
+    color:#6e6962;
+    font-size:12px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+  }
+  #end footer{
+    grid-column:1 / -1;
+    grid-row:2;
+    display:flex;
+    justify-content:space-between;
+    border-top:1px solid rgba(20,20,20,.25);
+    padding-top:16px;
+    font-size:10px;
+    color:var(--muted);
+  }
+
+  .section-no{
+    position:absolute;
+    right:clamp(28px,6vw,96px);
+    top:112px;
+    font-size:10px;
+    color:#8b867f;
+    letter-spacing:.14em;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:400;
+    white-space:nowrap;
+  }
+  .section-no::before{
+    content:"";
+    width:34px;
+    height:.6px;
+    background:rgba(20,20,20,.48);
+  }
+
+  @media (max-width: 860px){
+    .media-zone{
+      grid-column:1 / -1;
+      grid-row:3;
+      width:100%;
+      min-height:clamp(260px,58vw,420px);
+      opacity:1;
+    }
+    .site-header{padding:18px 18px}
+    .nav{gap:12px;font-size:10px}
+    main{border:0}
+    section{
+      padding:90px 22px 36px;
+      grid-template-columns:repeat(6,1fr);
+      grid-template-rows:auto auto auto;
+      min-height:92svh;
+    }
+    .eyebrow{grid-column:1 / span 3}
+    .section-title{font-size:clamp(54px,18vw,96px);white-space:normal}
+    .section-no{top:82px;right:22px;font-size:9px;gap:8px}
+    .section-no::before{width:26px}
+    .frame-meta{right:11px;bottom:10px}
+    .section-micro{bottom:18px}
+    #notes{padding-top:112px}
+    #about .media-zone{margin-top:0}
+    #home .section-title,
+    #work .section-title,
+    #notes .section-title,
+    #about .section-title{
+      grid-column:1 / -1;
+    }
+    #home .home-sub{grid-column:1 / span 4;grid-row:4;margin-top:10px}
+    #home .index{grid-column:1 / span 4;grid-row:5}
+    #home .scroll-note{grid-column:5 / -1;grid-row:5}
+    .work-list{grid-column:1 / -1;grid-row:4;margin-top:18px}
+    #process .section-title{grid-column:1 / -1;justify-self:start}
+    .process-axis{grid-column:1 / -1;grid-row:3}
+    .notes-stack{grid-column:1 / -1;grid-row:4;margin-top:18px}
+    #design .section-title{grid-column:1 / -1;justify-self:start}
+    .principles{grid-column:1 / -1;grid-row:4;margin-top:18px}
+    #about .about-box{grid-column:1 / -1;grid-row:4;margin-top:18px}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important}
+  }
+</style>
+<style id="journal-interactions-styles">
+  .content-filter{
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    margin:0 0 16px;
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .filter-chip{
+    background:none;
+    border:0;
+    padding:4px 0;
+    margin:0;
+    font:inherit;
+    letter-spacing:inherit;
+    color:inherit;
+    cursor:pointer;
+    position:relative;
+  }
+  .filter-chip::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-3px;
+    height:1px;
+    background:var(--ink);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .25s ease;
+  }
+  .filter-chip.is-active{color:var(--ink)}
+  .filter-chip.is-active::after{transform:scaleX(1)}
+
+  .work-row{cursor:pointer}
+  .work-detail{
+    grid-column:1 / -1;
+    align-self:start;
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .25s ease;
+  }
+  .work-row.is-open .work-detail{max-height:360px}
+  .work-detail-inner{padding:4px 0 18px}
+  .work-detail-row{
+    display:grid;
+    grid-template-columns:120px 1fr;
+    gap:12px;
+    padding:6px 0;
+    font-size:11px;
+    border-top:1px solid rgba(20,20,20,.10);
+  }
+  .work-detail-row:first-child{border-top:0}
+  .work-detail-row span{color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:9px}
+  .work-detail-row b{font-weight:500;color:var(--ink)}
+  .work-empty,.archive-empty{
+    padding:16px 0;
+    font-size:11px;
+    color:var(--muted);
+  }
+
+  .archive-browser{
+    margin:34px auto 0;
+    max-width:640px;
+    text-align:left;
+  }
+  .archive-list{border-top:1px solid rgba(20,20,20,.4)}
+  .archive-row{
+    display:grid;
+    grid-template-columns:110px 74px 1fr;
+    gap:16px;
+    align-items:baseline;
+    padding:11px 0;
+    border-bottom:1px solid rgba(20,20,20,.14);
+    font-size:12px;
+  }
+  .archive-date{font-size:10px;color:var(--muted);letter-spacing:.04em}
+  .archive-type{font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .archive-title{color:var(--ink)}
+
+  .nav a.nav-active{color:var(--ink);font-weight:600}
+  .nav a.nav-active::after{transform:scaleX(1)}
+
+  @media (max-width:860px){
+    .archive-row{grid-template-columns:1fr;gap:2px}
+    .archive-date,.archive-type{display:inline;margin-right:10px}
+    .archive-browser{max-width:none}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .filter-chip::after{transition:none}
+    .work-detail{transition:none}
+  }
+</style>
+<!-- Assignment-only local interaction demo styles. Not part of the canonical MomAI Journal design system decision. -->
+<style id="assignment-demo-styles">
+  .social-demo{
+    grid-column:1 / -1;
+    align-self:start;
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid rgba(20,20,20,.15);
+    font-size:11px;
+    color:var(--muted);
+  }
+  .social-like{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:none;
+    border:0;
+    padding:0;
+    margin:0 0 14px;
+    font:inherit;
+    font-size:12px;
+    color:var(--ink);
+    cursor:pointer;
+    letter-spacing:.02em;
+  }
+  .social-like .heart{font-size:13px;line-height:1}
+  .social-like.is-liked{font-weight:600}
+  .social-comment-form{
+    display:flex;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .social-comment-input{
+    flex:1;
+    min-width:0;
+    border:0;
+    border-bottom:1px solid rgba(20,20,20,.3);
+    padding:6px 0;
+    font:inherit;
+    font-size:11px;
+    background:none;
+    color:var(--ink);
+  }
+  .social-comment-input:focus{outline:0;border-bottom-color:var(--ink)}
+  .social-comment-submit{
+    border:1px solid rgba(20,20,20,.3);
+    background:none;
+    padding:6px 12px;
+    font:inherit;
+    font-size:10px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .social-comment-submit:hover{border-color:var(--ink)}
+  .social-comment-list{list-style:none;margin:0;padding:0}
+  .social-comment-item{
+    padding:8px 0;
+    border-top:1px solid rgba(20,20,20,.08);
+    font-size:11px;
+    line-height:1.6;
+    color:var(--ink);
+    word-break:break-word;
+    overflow-wrap:anywhere;
+  }
+  .social-comment-item:first-child{border-top:0}
+  .social-comment-time{
+    display:block;
+    font-size:9px;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin-top:3px;
+    text-transform:uppercase;
+  }
+  .social-comment-empty{font-size:10px;color:var(--muted);padding:6px 0}
+
+  @media (max-width:420px){
+    .social-comment-form{flex-direction:column;align-items:stretch}
+    .social-comment-submit{align-self:flex-start}
+  }
+
+  /* Assignment-only article demo block. Not part of the canonical MomAI Journal information architecture. */
+  .article-demo{
+    max-width:760px;
+    margin:0 auto;
+    padding:96px clamp(28px,6vw,96px) 88px;
+    border-bottom:1px solid rgba(20,20,20,.12);
+  }
+  .article-demo-eyebrow{
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .article-demo-no{
+    font-size:10px;
+    color:#8b867f;
+    letter-spacing:.14em;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:36px;
+    font-weight:400;
+  }
+  .article-demo-no::before{content:"";width:34px;height:.6px;background:rgba(20,20,20,.48)}
+  .article-demo-meta{
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .article-demo-title{
+    margin:0 0 18px;
+    font-weight:550;
+    font-size:clamp(32px,5vw,52px);
+    letter-spacing:-.03em;
+    line-height:1.05;
+  }
+  .article-demo-lead{
+    font-size:14px;
+    line-height:1.7;
+    color:#4c4842;
+    margin:0 0 28px;
+    max-width:560px;
+  }
+  .article-demo-content p{
+    font-size:13px;
+    line-height:1.9;
+    color:#3a3733;
+    margin:0 0 18px;
+    max-width:560px;
+  }
+  .article-demo-frame{
+    position:relative;
+    width:100%;
+    max-width:560px;
+    min-height:220px;
+    border:1px solid rgba(20,20,20,.10);
+    background:linear-gradient(180deg, #fdfdfd, #ffffff);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:10px;
+    letter-spacing:.16em;
+    color:#aaa49c;
+    text-transform:uppercase;
+    margin:8px 0 34px;
+  }
+  .article-demo .social-demo{max-width:560px}
+
+  @media (max-width:860px){
+    .article-demo{padding:64px 22px 56px}
+  }
+</style>
+
+
+</head>
+<body>
+  <div id="site-canvas">
+  <header class="site-header">
+    <a class="brand" href="#home">MomAI / JOURNAL</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#work">Featured</a>
+      <a href="#process">Lab</a>
+      <a href="#notes">Notes</a>
+      <a href="#design">Guides</a>
+      <a href="#about">About Journal</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home">
+      <div class="eyebrow">MomAI / AI Journal</div>
+      <div class="section-no">00 / JOURNAL HOME</div>
+
+      <h1 class="section-title">MOMAI<br>JOURNAL.</h1>
+
+      <div class="home-sub small-copy">
+        AI changes, notes and guides —<br>
+        traced over time.
+      </div>
+
+      <div class="index micro">JOURNAL HOME / FEATURED / LAB / NOTES / GUIDES / ABOUT JOURNAL / ARCHIVE</div>
+      <div class="scroll-note micro">SCROLL<br>↓</div>
+
+      <div class="media-zone soft">
+        <span class="frame-label">VISUAL AREA</span>
+        <span class="frame-meta"><span>IMAGE 01</span><span>7:6</span><span>840 × 720 PX</span></span>
+      </div>
+      <!-- Future admin mode: data attributes map each brush shape to anchors and segment widths. -->
+      <svg class="line-art" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="editable-line" data-line-id="home-primary" data-anchor-count="9" data-anchor-points="-20,790 90,760 200,700 300,680 315,665 330,668 410,720 520,690 700,740" data-width-profile="0.7,0.7,0.7,1.5,4.7,2.7,1.2,0.7,0.7">
+          <path class="brush-shape" d="M-19.90 790.35 L90.12 760.30 L200.13 700.35 L300.21 680.69 L315.93 667.31 L329.38 669.07 L409.93 720.62 L519.98 690.33 L699.90 740.34 L700.09 739.67 L520.03 689.63 L410.07 719.43 L330.73 666.74 L314.18 662.95 L299.77 679.25 L199.89 699.70 L89.86 759.66 L-20.09 789.68 Z"/>
+        </g>
+      </svg>
+    </section>
+
+    <section id="work">
+      <div class="eyebrow">Selected projects</div>
+      <div class="section-no">01 / FEATURED</div>
+      <h2 class="section-title">FEATURED</h2>
+
+      <div class="work-list" aria-label="Project placeholders">
+        <div class="content-filter" data-filter-group="featured" aria-label="Content type filter">
+          <button type="button" class="filter-chip is-active" data-type="ALL">ALL</button>
+          <button type="button" class="filter-chip" data-type="NEWS">NEWS</button>
+          <button type="button" class="filter-chip" data-type="NOTE">NOTE</button>
+          <button type="button" class="filter-chip" data-type="GUIDE">GUIDE</button>
+          <button type="button" class="filter-chip" data-type="INSIGHT">INSIGHT</button>
+          <button type="button" class="filter-chip" data-type="LAB">LAB</button>
+        </div>
+        <div class="work-row" data-type="NEWS">
+          <b>01</b><span>Project title</span><em>View</em>
+          <div class="work-detail">
+            <div class="work-detail-inner">
+              <div class="work-detail-row"><span>Type</span><b>NEWS</b></div>
+              <div class="work-detail-row"><span>Date</span><b>2026.00.00 Placeholder</b></div>
+              <div class="work-detail-row"><span>Title</span><b>Placeholder title 01</b></div>
+              <div class="work-detail-row"><span>Summary</span><b>Placeholder summary text for prototype review.</b></div>
+              <div class="work-detail-row"><span>Related model</span><b>Placeholder model</b></div>
+              <div class="work-detail-row"><span>Source</span><b>Placeholder source</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="work-row" data-type="GUIDE">
+          <b>02</b><span>Project title</span><em>View</em>
+          <div class="work-detail">
+            <div class="work-detail-inner">
+              <div class="work-detail-row"><span>Type</span><b>GUIDE</b></div>
+              <div class="work-detail-row"><span>Date</span><b>2026.00.00 Placeholder</b></div>
+              <div class="work-detail-row"><span>Title</span><b>Placeholder title 02</b></div>
+              <div class="work-detail-row"><span>Summary</span><b>Placeholder summary text for prototype review.</b></div>
+              <div class="work-detail-row"><span>Related model</span><b>Placeholder model</b></div>
+              <div class="work-detail-row"><span>Source</span><b>Placeholder source</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="work-row" data-type="LAB">
+          <b>03</b><span>Project title</span><em>View</em>
+          <div class="work-detail">
+            <div class="work-detail-inner">
+              <div class="work-detail-row"><span>Type</span><b>LAB</b></div>
+              <div class="work-detail-row"><span>Date</span><b>2026.00.00 Placeholder</b></div>
+              <div class="work-detail-row"><span>Title</span><b>Placeholder title 03</b></div>
+              <div class="work-detail-row"><span>Summary</span><b>Placeholder summary text for prototype review.</b></div>
+              <div class="work-detail-row"><span>Related model</span><b>Placeholder model</b></div>
+              <div class="work-detail-row"><span>Source</span><b>Placeholder source</b></div>
+            </div>
+          </div>
+        </div>
+        <p class="work-empty" hidden>표시할 항목이 없습니다.</p>
+      </div>
+
+      <div class="media-zone">
+        <span class="frame-label">PROJECT IMAGE</span>
+        <span class="frame-meta"><span>VISUAL 02</span><span>7:6</span><span>840 × 720 PX</span></span>
+      </div>
+      <div class="section-micro">FEATURED INDEX / 03 ENTRIES</div>
+      <svg class="line-art" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="editable-line" data-line-id="work-primary" data-anchor-count="10" data-anchor-points="45,-20 52,120 40,260 50,275 65,278 75,288 85,298 140,430 150,445 180,450" data-width-profile="0.7,0.7,0.8,3.0,1.5,4.3,1.3,0.7,2.0,0.7">
+          <path class="brush-shape" d="M44.64 -19.98 L51.67 119.99 L39.57 259.99 L49.16 276.17 L64.63 278.71 L73.60 289.40 L84.39 298.28 L139.70 430.13 L149.54 445.91 L179.94 450.37 L180.05 449.68 L150.44 444.12 L140.34 429.85 L85.57 297.74 L76.64 286.36 L65.33 277.37 L50.91 273.73 L40.37 260.00 L52.37 120.01 L45.34 -20.02 Z"/>
+        </g>
+      </svg>
+    </section>
+
+    <!-- Assignment-only article interaction demo. Not part of the canonical MomAI Journal information architecture. -->
+    <div class="article-demo" id="article-demo-assignment" aria-label="Assignment-only article interaction demo">
+      <div class="article-demo-eyebrow">Assignment demo · not part of Journal information architecture</div>
+      <div class="article-demo-no">-- / ARTICLE DEMO</div>
+      <div class="article-demo-meta">NEWS &middot; 2026.00.00 Placeholder</div>
+      <h2 class="article-demo-title">Placeholder Article Title</h2>
+      <p class="article-demo-lead">Placeholder summary or lead text for the assignment demo article.</p>
+      <div class="article-demo-content">
+        <p>Placeholder body paragraph 01. 이 문단은 과제 시연을 위한 임시 본문 텍스트입니다.</p>
+        <p>Placeholder body paragraph 02. 실제 콘텐츠는 아직 작성되지 않았습니다.</p>
+        <p>Placeholder body paragraph 03. 이 영역은 좋아요·대글 기능 시연을 위한 구조입니다.</p>
+      </div>
+      <div class="article-demo-frame">
+        <span>IMAGE / VISUAL PLACEHOLDER</span>
+      </div>
+
+      <!-- Assignment-only local interaction demo. Not part of the canonical MomAI Journal data model. -->
+      <div class="social-demo" data-demo-content-id="article-demo-01">
+        <button type="button" class="social-like" aria-label="좋아요"><span class="heart">♡</span><span class="social-like-count">0</span></button>
+        <div class="social-comment-form">
+          <input type="text" class="social-comment-input" placeholder="댓글을 남겨보세요 (과제용 데모)" maxlength="280" aria-label="댓글 입력">
+          <button type="button" class="social-comment-submit">댓글 작성</button>
+        </div>
+        <p class="social-comment-empty">아직 댓글이 없습니다.</p>
+        <ul class="social-comment-list"></ul>
+      </div>
+    </div>
+
+    <section id="process">
+      <div class="eyebrow">How it moves</div>
+      <div class="section-no">02 / LAB</div>
+
+      <div class="process-axis">
+        <div><b>01</b>Define</div>
+        <div><b>02</b>Build</div>
+        <div><b>03</b>Refine</div>
+        <div><b>04</b>Release</div>
+      </div>
+
+      <h2 class="section-title">LAB</h2>
+      <div class="section-micro">METHOD / 04 PHASES</div>
+
+      <svg class="line-art" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="editable-line" data-line-id="process-primary" data-anchor-count="8" data-anchor-points="-20,320 180,280 400,300 416,291 434,294 449,284 467,286 488,274" data-width-profile="0.7,0.8,0.7,5.7,1.8,0.7,2.5,0.7">
+          <path class="brush-shape" d="M-19.93 320.36 L180.02 280.38 L399.98 300.38 L416.48 293.69 L434.20 294.93 L449.08 284.31 L467.32 287.26 L488.16 274.29 L487.82 273.68 L466.70 284.84 L448.91 283.63 L433.82 293.17 L415.48 288.08 L400.01 299.68 L179.98 279.58 L-20.07 319.67 Z"/>
+          <path class="hairline" d="M116 603 C205 574 270 510 342 494 C397 482 438 424 486 396"/>
+        </g>
+      </svg>
+    </section>
+
+    <section id="notes">
+      <div class="eyebrow">Short thoughts</div>
+      <div class="section-no">03 / NOTES</div>
+      <h2 class="section-title">NOTES</h2>
+
+      <div class="notes-stack">
+        <div class="note-card">
+          <div class="no">N.01</div>
+          <div><div class="ghost"></div><div class="ghost short"></div></div>
+        </div>
+        <div class="note-card">
+          <div class="no">N.02</div>
+          <div><div class="ghost"></div><div class="ghost short"></div></div>
+        </div>
+        <div class="note-card">
+          <div class="no">N.03</div>
+          <div><div class="ghost"></div><div class="ghost short"></div></div>
+        </div>
+      </div>
+
+      <div class="media-zone soft">
+        <span class="frame-label">IMAGE PLACEHOLDER</span>
+        <span class="frame-meta"><span>VISUAL 03</span><span>7:6</span><span>840 × 720 PX</span></span>
+      </div>
+      <svg class="line-art" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="editable-line" data-line-id="notes-primary" data-anchor-count="11" data-anchor-points="45,-20 42,120 90,240 45,360 50,374 55,388 70,405 58,420 70,435 75,650 90,920" data-width-profile="0.7,0.7,0.7,1.3,5.0,2.3,0.7,3.0,1.0,0.7,0.7">
+          <path class="brush-shape" d="M44.64 -20.01 L41.68 120.06 L89.62 240.00 L44.40 359.82 L47.50 374.89 L54.11 388.57 L69.64 405.03 L56.59 420.00 L69.49 435.04 L74.63 650.02 L89.66 920.02 L90.36 919.98 L75.33 649.99 L70.49 434.96 L59.59 420.00 L70.33 404.97 L56.04 387.33 L52.21 373.21 L45.65 360.19 L90.32 240.00 L42.37 119.94 L45.34 -19.99 Z"/>
+        </g>
+      </svg>
+    </section>
+
+    <section id="design">
+      <div class="eyebrow">Principles / references</div>
+      <div class="section-no">04 / GUIDES</div>
+
+      <div class="principles">
+        <div class="rule"><span>Whitespace</span><span>01</span></div>
+        <div class="rule"><span>Line</span><span>02</span></div>
+        <div class="rule"><span>Immediate information</span><span>03</span></div>
+      </div>
+
+      <h2 class="section-title">GUIDES</h2>
+
+      <div class="media-zone">
+        <span class="frame-label">REFERENCE IMAGE</span>
+        <span class="frame-meta"><span>VISUAL 04</span><span>7:6</span><span>840 × 720 PX</span></span>
+      </div>
+      <div class="section-micro">VISUAL STUDY / PRINCIPLES</div>
+      <svg class="line-art" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="editable-line" data-line-id="design-primary" data-anchor-count="9" data-anchor-points="-20,470 180,450 380,480 395,465 410,470 425,458 440,462 455,450 740,420" data-width-profile="0.7,0.7,0.7,3.3,1.2,5.3,1.7,0.7,0.7">
+          <path class="brush-shape" d="M-19.96 470.36 L179.99 450.33 L379.97 480.38 L395.50 466.50 L410.14 470.62 L425.63 460.36 L440.23 462.85 L455.05 450.33 L740.04 420.36 L739.96 419.66 L454.95 449.63 L439.79 461.21 L424.26 455.23 L409.87 469.45 L394.46 463.37 L380.02 479.68 L180.01 449.63 L-20.03 469.67 Z"/>
+          <path class="hairline" d="M381 418 C433 393 484 355 531 302 C575 252 610 198 660 165"/>
+        </g>
+      </svg>
+    </section>
+
+    <section id="about">
+      <div class="eyebrow">Minimal introduction</div>
+      <div class="section-no">05 / ABOUT JOURNAL</div>
+      <h2 class="section-title">ABOUT JOURNAL</h2>
+
+      <div class="about-box">
+        <div class="micro">ABOUT JOURNAL / PLACEHOLDER</div>
+        <div class="ghost"></div>
+        <div class="ghost"></div>
+        <div class="ghost"></div>
+      </div>
+
+      <div class="media-zone soft">
+        <span class="frame-label">PORTRAIT AREA</span>
+        <span class="frame-meta"><span>IMAGE 05</span><span>7:6</span><span>840 × 720 PX</span></span>
+      </div>
+      <svg class="line-art" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="editable-line" data-line-id="about-primary" data-anchor-count="9" data-anchor-points="-20,240 130,210 260,230 275,215 290,220 390,180 397,183 404,181 750,190" data-width-profile="0.7,0.7,1.3,4.0,1.8,0.8,3.2,0.7,0.7">
+          <path class="brush-shape" d="M-19.93 240.36 L130.01 210.33 L259.98 230.70 L275.61 216.82 L290.28 220.91 L390.12 180.35 L396.88 184.66 L403.99 181.33 L749.99 190.36 L750.01 189.66 L404.01 180.63 L397.11 181.47 L389.86 179.59 L289.75 219.19 L274.34 213.03 L260.02 229.40 L129.99 209.63 L-20.07 239.67 Z"/>
+        </g>
+      </svg>
+    </section>
+
+    <section id="end">
+      <div class="section-no">06 / ARCHIVE</div>
+      <div class="final">
+        <h2>ARCHIVE /<br>CONTINUES.</h2>
+        <p>Information first. Movement remembered later.</p>
+
+        <div class="archive-browser">
+          <div class="content-filter" data-filter-group="archive" aria-label="Archive type filter">
+            <button type="button" class="filter-chip is-active" data-type="ALL">ALL</button>
+            <button type="button" class="filter-chip" data-type="NEWS">NEWS</button>
+            <button type="button" class="filter-chip" data-type="NOTE">NOTE</button>
+            <button type="button" class="filter-chip" data-type="GUIDE">GUIDE</button>
+            <button type="button" class="filter-chip" data-type="INSIGHT">INSIGHT</button>
+            <button type="button" class="filter-chip" data-type="LAB">LAB</button>
+          </div>
+          <div class="archive-list">
+            <div class="archive-row" data-type="NEWS"><span class="archive-date">2026.08.00</span><span class="archive-type">NEWS</span><span class="archive-title">Placeholder news title 01</span></div>
+            <div class="archive-row" data-type="INSIGHT"><span class="archive-date">2026.07.00</span><span class="archive-type">INSIGHT</span><span class="archive-title">Placeholder insight title 01</span></div>
+            <div class="archive-row" data-type="GUIDE"><span class="archive-date">2026.07.00</span><span class="archive-type">GUIDE</span><span class="archive-title">Placeholder guide title 01</span></div>
+            <div class="archive-row" data-type="LAB"><span class="archive-date">2026.06.00</span><span class="archive-type">LAB</span><span class="archive-title">Placeholder lab record 01</span></div>
+            <div class="archive-row" data-type="NOTE"><span class="archive-date">2026.06.00</span><span class="archive-type">NOTE</span><span class="archive-title">Placeholder note 01</span></div>
+            <div class="archive-row" data-type="NEWS"><span class="archive-date">2026.05.00</span><span class="archive-type">NEWS</span><span class="archive-title">Placeholder news title 02</span></div>
+            <div class="archive-row" data-type="GUIDE"><span class="archive-date">2026.05.00</span><span class="archive-type">GUIDE</span><span class="archive-title">Placeholder guide title 02</span></div>
+            <div class="archive-row" data-type="INSIGHT"><span class="archive-date">2026.04.00</span><span class="archive-type">INSIGHT</span><span class="archive-title">Placeholder insight title 02</span></div>
+            <div class="archive-row" data-type="LAB"><span class="archive-date">2026.04.00</span><span class="archive-type">LAB</span><span class="archive-title">Placeholder lab record 02</span></div>
+            <div class="archive-row" data-type="NOTE"><span class="archive-date">2026.03.00</span><span class="archive-type">NOTE</span><span class="archive-title">Placeholder note 02</span></div>
+          </div>
+          <p class="archive-empty" hidden>표시할 항목이 없습니다.</p>
+        </div>
+      </div>
+
+      <footer>
+        <span>MOMAI JOURNAL / PROTOTYPE V1</span>
+        <span>JOURNAL HOME ↑</span>
+      </footer>
+
+      <svg class="line-art" viewBox="0 0 1400 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="editable-line" data-line-id="end-primary" data-anchor-count="10" data-anchor-points="-20,690 130,650 270,670 390,620 402,610 414,600 426,590 438,580 460,570 760,620" data-width-profile="0.7,0.8,0.7,2.7,6.0,1.5,0.7,4.5,1.3,0.7">
+          <path class="brush-shape" d="M-19.91 690.35 L130.03 650.38 L270.04 670.38 L390.54 621.18 L404.04 612.44 L414.44 600.53 L426.23 590.28 L439.07 581.82 L459.92 570.66 L759.94 620.37 L760.05 619.68 L460.08 569.37 L436.79 577.94 L425.78 589.74 L413.48 599.38 L400.19 607.83 L389.42 618.72 L269.96 669.68 L129.97 649.58 L-20.09 689.68 Z"/>
+          <path class="hairline" d="M718 493 C769 456 809 390 861 342 C899 307 936 284 978 269"/>
+        </g>
+      </svg>
+    </section>
+  </main>
+
+  </div>
+
+
+
+
+<script id="journal-interactions">
+(() => {
+  "use strict";
+  // Visitor-only prototype interactions: FEATURED expand, type filters, nav highlight.
+  // Intentionally isolated from the admin editor script above (no shared state).
+
+  function isAdminActive(){return document.body.classList.contains("admin");}
+
+  /* ---- FEATURED: detail expand/collapse ---- */
+  document.querySelectorAll("#work .work-row").forEach(row=>{
+    row.addEventListener("click",event=>{
+      if(isAdminActive())return;
+      if(event.target.closest(".social-demo"))return; // assignment-only demo controls handle their own clicks
+      const wasOpen=row.classList.contains("is-open");
+      document.querySelectorAll("#work .work-row.is-open").forEach(r=>{if(r!==row)r.classList.remove("is-open");});
+      row.classList.toggle("is-open",!wasOpen);
+    });
+  });
+
+  /* ---- Shared type filter (FEATURED + ARCHIVE reuse the same simple pattern) ---- */
+  const filterResets=[];
+  function initFilter(root,itemSelector,emptySelector){
+    if(!root)return;
+    const bar=root.querySelector(".content-filter");
+    const items=Array.from(root.querySelectorAll(itemSelector));
+    const empty=root.querySelector(emptySelector);
+    if(!bar||!items.length)return;
+    function apply(type){
+      let visible=0;
+      items.forEach(item=>{
+        const match=type==="ALL"||item.dataset.type===type;
+        item.hidden=!match;
+        if(match)visible++;
+      });
+      if(empty)empty.hidden=visible>0;
+    }
+    bar.querySelectorAll(".filter-chip").forEach(chip=>{
+      chip.addEventListener("click",()=>{
+        bar.querySelectorAll(".filter-chip").forEach(c=>c.classList.remove("is-active"));
+        chip.classList.add("is-active");
+        apply(chip.dataset.type);
+      });
+    });
+    apply("ALL");
+    filterResets.push(()=>{
+      bar.querySelectorAll(".filter-chip").forEach(c=>c.classList.toggle("is-active",c.dataset.type==="ALL"));
+      apply("ALL");
+    });
+  }
+  initFilter(document.getElementById("work"),".work-row",".work-empty");
+  initFilter(document.getElementById("end"),".archive-row",".archive-empty");
+
+  /* ---- Keep filters/detail state neutral whenever admin mode is active ---- */
+  new MutationObserver(()=>{
+    if(!isAdminActive())return;
+    document.querySelectorAll("#work .work-row.is-open").forEach(r=>r.classList.remove("is-open"));
+    filterResets.forEach(reset=>reset());
+  }).observe(document.body,{attributes:true,attributeFilter:["class"]});
+
+  /* ---- Current section nav highlight ---- */
+  const navLinks=Array.from(document.querySelectorAll(".site-header .nav a"));
+  const sections=Array.from(document.querySelectorAll("main > section"));
+  if("IntersectionObserver" in window && navLinks.length && sections.length){
+    const setActive=id=>{navLinks.forEach(link=>link.classList.toggle("nav-active",link.getAttribute("href")==="#"+id));};
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{if(entry.isIntersecting)setActive(entry.target.id);});
+    },{rootMargin:"-45% 0px -45% 0px",threshold:0});
+    sections.forEach(section=>observer.observe(section));
+  }
+})();
+</script>
+
+<!--
+  Assignment-only local interaction demo (like + comments).
+  Not part of the canonical MomAI Journal data model or official roadmap.
+  Isolated in its own script with its own localStorage key; may be removed
+  without affecting the Journal prototype or the admin editor.
+-->
+<script id="assignment-social-demo">
+(() => {
+  "use strict";
+  // Assignment-only local interaction demo. Not part of the canonical MomAI Journal data model.
+  const STORAGE_KEY = "momai-journal-demo-social-v1";
+  const BASE_LIKES = { "article-demo-01": 12 };
+
+  function isAdminActive(){ return document.body.classList.contains("admin"); }
+
+  function loadStore(){
+    try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : {}; }
+    catch{ return {}; }
+  }
+  function saveStore(store){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }catch{}
+  }
+  const store = loadStore();
+
+  function getEntry(id){
+    if(!store[id]) store[id] = { liked:false, count: BASE_LIKES[id] || 0, comments: [] };
+    return store[id];
+  }
+
+  function formatTime(iso){
+    try{
+      const d = new Date(iso);
+      return d.toLocaleString("ko-KR",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+    }catch{ return ""; }
+  }
+
+  function renderBlock(block){
+    const id = block.dataset.demoContentId;
+    const entry = getEntry(id);
+    const likeBtn = block.querySelector(".social-like");
+    const countEl = block.querySelector(".social-like-count");
+    const heartEl = block.querySelector(".heart");
+    likeBtn.classList.toggle("is-liked", entry.liked);
+    heartEl.textContent = entry.liked ? "\u2665" : "\u2661";
+    countEl.textContent = entry.count;
+
+    const list = block.querySelector(".social-comment-list");
+    const empty = block.querySelector(".social-comment-empty");
+    list.innerHTML = "";
+    if(!entry.comments.length){
+      empty.hidden = false;
+    }else{
+      empty.hidden = true;
+      entry.comments.forEach(c=>{
+        const li = document.createElement("li");
+        li.className = "social-comment-item";
+        const text = document.createElement("span");
+        text.textContent = c.text;
+        const time = document.createElement("time");
+        time.className = "social-comment-time";
+        time.textContent = formatTime(c.time);
+        li.appendChild(text); li.appendChild(time);
+        list.appendChild(li);
+      });
+    }
+  }
+
+  document.querySelectorAll(".social-demo").forEach(block=>{
+    const id = block.dataset.demoContentId;
+    if(!id)return;
+    renderBlock(block);
+
+    // Prevent any click inside the demo block from bubbling into the
+    // FEATURED row's own expand/collapse toggle or the admin canvas handler.
+    block.addEventListener("click", event=>event.stopPropagation());
+
+    const likeBtn = block.querySelector(".social-like");
+    likeBtn.addEventListener("click", event=>{
+      event.preventDefault();
+      if(isAdminActive())return;
+      const entry = getEntry(id);
+      entry.liked = !entry.liked;
+      entry.count = Math.max(0, entry.count + (entry.liked ? 1 : -1));
+      saveStore(store);
+      renderBlock(block);
+    });
+
+    // Plain button + keydown handling only — no <form>/submit event involved, so there is no
+    // native browser form-submission fallback that could ever reload the page or jump scroll.
+    const input = block.querySelector(".social-comment-input");
+    const submitBtn = block.querySelector(".social-comment-submit");
+    let posting = false;
+    function postComment(){
+      if(posting)return; // guards against double-fire from a fast click + Enter overlap
+      if(isAdminActive())return;
+      const value = input.value.trim();
+      if(!value)return;
+      posting = true;
+      const entry = getEntry(id);
+      entry.comments.push({ text: value, time: new Date().toISOString() });
+      saveStore(store);
+      input.value = "";
+      renderBlock(block);
+      posting = false;
+    }
+    submitBtn.addEventListener("click", postComment);
+    input.addEventListener("keydown", event=>{
+      if(event.key==="Enter"&&!event.isComposing)postComment();
+    });
+  });
+})();
+</script>
+</body>
+</html>
